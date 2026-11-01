@@ -1,0 +1,21 @@
+# Compiled Object files
+*.o
+*.obj
+
+# Compiled Dynamic/Static libraries
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+build/
+bin/
+
+# IDE files
+.vscode/
+.DS_Store
