@@ -25,6 +25,8 @@ namespace lob
 
         std::vector<Trade> addOrder(Order order);
 
+        [[nodiscard]] bool cancelOrder(OrderId id);
+
         [[nodiscard]] std::optional<Price> bestBid() const noexcept;
         [[nodiscard]] std::optional<Price> bestAsk() const noexcept;
         [[nodiscard]] std::size_t orderCount() const noexcept;
@@ -39,6 +41,11 @@ namespace lob
         void matchAgainst(Levels &levels, Order &incoming, std::vector<Trade> &trades);
 
         void rest(const Order &order);
+
+        template <typename Levels>
+        void removeFromLevel(Levels &levels, OrderQueue::iterator orderIt);
+
+
 
         BidLevels bids_;
         AskLevels asks_;
