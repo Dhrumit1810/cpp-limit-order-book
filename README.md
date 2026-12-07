@@ -3,12 +3,12 @@
 A limit order book and matching engine written in modern C++20, with a focus on
 correctness, measurable performance, and clean engineering practice.
 
-> **Status:** early development. The project skeleton and build system are in place;
-> the matching engine is in progress.
+> **Status:** early development. The matching engine supports limit orders with
+> price-time priority, partial fills and cancellation. Tests and benchmarks are next.
 
 ## Roadmap
-- [ ] Price-time priority (FIFO) matching for limit orders
-- [ ] Order cancellation
+- [x] Price-time priority (FIFO) matching for limit orders
+- [x] Order cancellation
 - [ ] Unit tests and continuous integration (GitHub Actions)
 - [ ] Latency and throughput benchmarks
 - [ ] Concurrent order ingestion via lock-free SPSC queues
