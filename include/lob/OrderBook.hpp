@@ -1,15 +1,49 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
+#include <list>
+#include <map>
+#include <optional>
+#include <unordered_map>
+#include <vector>
 
-namespace lob {
+#include "lob/Order.hpp"
+#include "lob/Trade.hpp"
+#include "lob/Types.hpp"
 
-class OrderBook {
-public:
-    [[nodiscard]] std::size_t orderCount() const noexcept;
+namespace lob
+{
 
-private:
-    std::size_t orderCount_ = 0;
-};
+    class OrderBook
+    {
+    public:
+        OrderBook() = default;
 
-} // namespace lob
+        OrderBook(const OrderBook &) = delete;
+        OrderBook &operator=(const OrderBook &) = delete;
+
+        std::vector<Trade> addOrder(Order order);
+
+        [[nodiscard]] std::optional<Price> bestBid() const noexcept;
+        [[nodiscard]] std::optional<Price> bestAsk() const noexcept;
+        [[nodiscard]] std::size_t orderCount() const noexcept;
+
+    private:
+        using OrderQueue = std::list<Order>;
+
+        using BidLevels = std::map<Price, OrderQueue, std::greater<Price>>;
+        using AskLevels = std::map<Price, OrderQueue>;
+
+        template <typename Levels>
+        void matchAgainst(Levels &levels, Order &incoming, std::vector<Trade> &trades);
+
+        void rest(const Order &order);
+
+        BidLevels bids_;
+        AskLevels asks_;
+
+        std::unordered_map<OrderId, OrderQueue::iterator> orders_;
+    };
+
+}
