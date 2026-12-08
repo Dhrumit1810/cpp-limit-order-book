@@ -96,7 +96,38 @@ namespace lob
         queue.push_back(order);
         orders_.emplace(order.id, std::prev(queue.end()));
     }
+    template <typename Levels>
+    void OrderBook::removeFromLevel(Levels &levels, OrderQueue::iterator orderIt)
+    {
+        const auto levelIt = levels.find(orderIt->price);
+        levelIt->second.erase(orderIt);
+        if (levelIt->second.empty())
+        {
+            levels.erase(levelIt);
+        }
+    }
 
+    bool OrderBook::cancelOrder(OrderId id)
+    {
+        const auto found = orders_.find(id);
+        if (found == orders_.end())
+        {
+            return false;
+        }
+
+        const OrderQueue::iterator orderIt = found->second;
+        if (orderIt->side == Side::Buy)
+        {
+            removeFromLevel(bids_, orderIt);
+        }
+        else
+        {
+            removeFromLevel(asks_, orderIt);
+        }
+
+        orders_.erase(found);
+        return true;
+    }
     std::optional<Price> OrderBook::bestBid() const noexcept
     {
         if (bids_.empty())
