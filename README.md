@@ -9,7 +9,7 @@ correctness, measurable performance, and clean engineering practice.
 ## Roadmap
 - [x] Price-time priority (FIFO) matching for limit orders
 - [x] Order cancellation
-- [ ] Unit tests and continuous integration (GitHub Actions)
+- [x] Unit tests and continuous integration (GitHub Actions)
 - [ ] Latency and throughput benchmarks
 - [ ] Concurrent order ingestion via lock-free SPSC queues
 - [ ] Integration with a multithreaded HTTP/SSE server for live market data
