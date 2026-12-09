@@ -1,5 +1,7 @@
 # C++ Limit Order Book
 
+[![CI](https://github.com/Dhrumit1810/cpp-limit-order-book/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhrumit1810/cpp-limit-order-book/actions/workflows/ci.yml)
+
 A limit order book and matching engine written in modern C++20, with a focus on
 correctness, measurable performance, and clean engineering practice.
 
