@@ -5,6 +5,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(LOB_BUILD_TESTS "Build the unit tests" ON)
 
+option(LOB_BUILD_BENCHMARKS "Build the benchmarks" ON)
+
 
 add_library(lob_warnings INTERFACE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -38,4 +40,8 @@ if(LOB_BUILD_TESTS)
 
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+if(LOB_BUILD_BENCHMARKS) 
+  add_subdirectory(benchmarks)
 endif()

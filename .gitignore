@@ -15,6 +15,7 @@
 *.app
 build/
 bin/
+build*/
 
 # IDE files
 .vscode/
