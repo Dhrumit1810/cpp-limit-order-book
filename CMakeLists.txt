@@ -7,11 +7,25 @@ option(LOB_BUILD_TESTS "Build the unit tests" ON)
 
 option(LOB_BUILD_BENCHMARKS "Build the benchmarks" ON)
 
+option(LOB_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
+option(LOB_SANITIZE "Build with AddressSanitizer and UndefinedBehaviourSanitizer" OFF)
+
+if(LOB_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+
+
 
 add_library(lob_warnings INTERFACE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(lob_warnings INTERFACE
     -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion)
+   if(LOB_WARNINGS_AS_ERRORS)
+    target_compile_options(lob_warnings INTERFACE -Werror)
+  endif()
 endif()
 
 
