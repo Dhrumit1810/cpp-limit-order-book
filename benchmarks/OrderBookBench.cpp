@@ -120,11 +120,11 @@ namespace
         h ^= value + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2);
     }
 
-    void apply(lob::OrderBook &book, const Operation &op, RunResult &result)
+    void apply(lob::OrderBook &book, const Operation &op, std::vector<lob::Trade> &trades, RunResult &result)
     {
         if (op.type == OpType::Add)
         {
-            const auto trades = book.addOrder(op.order);
+            book.addOrder(op.order, trades);
             result.trades += trades.size();
             for (const lob::Trade &t : trades)
             {
@@ -142,17 +142,18 @@ namespace
     RunResult runThroughput(const std::vector<Operation> &ops, std::size_t warmup)
     {
         lob::OrderBook book;
+        std::vector<lob::Trade> trades;
         RunResult ignored;
         for (std::size_t i = 0; i < warmup; ++i)
         {
-            apply(book, ops[i], ignored);
+            apply(book, ops[i], trades, ignored);
         }
 
         RunResult result;
         const auto start = Clock::now();
         for (std::size_t i = warmup; i < ops.size(); ++i)
         {
-            apply(book, ops[i], result);
+            apply(book, ops[i], trades, result);
         }
         const auto end = Clock::now();
 
@@ -165,10 +166,11 @@ namespace
     std::vector<Nanos> runLatency(const std::vector<Operation> &ops, std::size_t warmup, RunResult &result)
     {
         lob::OrderBook book;
+        std::vector<lob::Trade> trades;
         RunResult ignored;
         for (std::size_t i = 0; i < warmup; ++i)
         {
-            apply(book, ops[i], ignored);
+            apply(book, ops[i], trades, ignored);
         }
 
         std::vector<Nanos> samples;
@@ -176,7 +178,7 @@ namespace
         for (std::size_t i = warmup; i < ops.size(); ++i)
         {
             const auto t0 = Clock::now();
-            apply(book, ops[i], result);
+            apply(book, ops[i], trades, result);
             const auto t1 = Clock::now();
             samples.push_back(std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count());
         }
