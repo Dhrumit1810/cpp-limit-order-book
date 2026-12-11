@@ -61,6 +61,33 @@ namespace lob
         }
     }
 
+    void OrderBook::addOrder(Order order, std::vector<Trade> &trades)
+    {
+        trades.clear();
+        if (order.quantity <= 0)
+        {
+            throw std::invalid_argument("order quantity must be positive");
+        }
+        if (orders_.contains(order.id))
+        {
+            throw std::invalid_argument("an order with this id is already resting");
+        }
+
+        if (order.side == Side::Buy)
+        {
+            matchAgainst(asks_, order, trades);
+        }
+        else
+        {
+            matchAgainst(bids_, order, trades);
+        }
+
+        if (order.quantity > 0)
+        {
+            rest(order);
+        }
+    }
+
     std::vector<Trade> OrderBook::addOrder(Order order)
     {
         if (order.quantity <= 0)

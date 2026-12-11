@@ -23,6 +23,8 @@ namespace lob
         OrderBook(const OrderBook &) = delete;
         OrderBook &operator=(const OrderBook &) = delete;
 
+        void addOrder(Order order,std::vector<Trade> &trades);
+
         std::vector<Trade> addOrder(Order order);
 
         [[nodiscard]] bool cancelOrder(OrderId id);
