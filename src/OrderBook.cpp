@@ -90,29 +90,8 @@ namespace lob
 
     std::vector<Trade> OrderBook::addOrder(Order order)
     {
-        if (order.quantity <= 0)
-        {
-            throw std::invalid_argument("order quantity must be positive");
-        }
-        if (orders_.contains(order.id))
-        {
-            throw std::invalid_argument("an order with this id is already resting");
-        }
-
         std::vector<Trade> trades;
-        if (order.side == Side::Buy)
-        {
-            matchAgainst(asks_, order, trades);
-        }
-        else
-        {
-            matchAgainst(bids_, order, trades);
-        }
-
-        if (order.quantity > 0)
-        {
-            rest(order);
-        }
+        addOrder(order, trades);
         return trades;
     }
 
