@@ -1,4 +1,4 @@
-add_executable(lob_tests OrderBookTest.cpp)
+add_executable(lob_tests OrderBookTest.cpp OrderPoolTest.cpp)
 target_link_libraries(lob_tests PRIVATE lob lob_warnings GTest::gtest_main)
 
 include(GoogleTest)
