@@ -31,10 +31,11 @@ namespace lob
                 break;
             }
 
-            OrderQueue &queue = levelIt->second;
-            while (incoming.quantity > 0 && !queue.empty())
+            Level &level = levelIt->second;
+            while (incoming.quantity > 0 && level.head != kNoOrder)
             {
-                Order &resting = queue.front();
+                const OrderIndex index = level.head;
+                Order &resting = pool_[index].order;
                 const Quantity fill = std::min(incoming.quantity, resting.quantity);
 
                 trades.push_back(Trade{
@@ -50,11 +51,12 @@ namespace lob
                 if (resting.quantity == 0)
                 {
                     orders_.erase(resting.id);
-                    queue.pop_front();
+                    unlink(level, index);
+                    pool_.release(index);
                 }
             }
 
-            if (queue.empty())
+            if (level.head == kNoOrder)
             {
                 levels.erase(levelIt);
             }
@@ -97,17 +99,56 @@ namespace lob
 
     void OrderBook::rest(const Order &order)
     {
+        const OrderIndex index = pool_.allocate(order);
 
-        OrderQueue &queue = (order.side == Side::Buy) ? bids_[order.price] : asks_[order.price];
-        queue.push_back(order);
-        orders_.emplace(order.id, std::prev(queue.end()));
+        Level &level = (order.side == Side::Buy) ? bids_[order.price] : asks_[order.price];
+        pushBack(level, index);
+        orders_.emplace(order.id, index);
+    }
+
+    void OrderBook::pushBack(Level &level, OrderIndex index)
+    {
+        pool_[index].prev = level.tail;
+        if (level.tail == kNoOrder)
+        {
+            level.head = index;
+        }
+        else
+        {
+            pool_[level.tail].next = index;
+        }
+        level.tail = index;
+    }
+
+    void OrderBook::unlink(Level &level, OrderIndex index)
+    {
+        const OrderIndex prev = pool_[index].prev;
+        const OrderIndex next = pool_[index].next;
+
+        if (prev == kNoOrder)
+        {
+            level.head = next;
+        }
+        else
+        {
+            pool_[prev].next = next;
+        }
+
+        if (next == kNoOrder)
+        {
+            level.tail = prev;
+        }
+        else
+        {
+            pool_[next].prev = prev;
+        }
     }
     template <typename Levels>
-    void OrderBook::removeFromLevel(Levels &levels, OrderQueue::iterator orderIt)
+    void OrderBook::removeFromLevel(Levels &levels, OrderIndex index)
     {
-        const auto levelIt = levels.find(orderIt->price);
-        levelIt->second.erase(orderIt);
-        if (levelIt->second.empty())
+        const auto levelIt = levels.find(pool_[index].order.price);
+        unlink(levelIt->second, index);
+        if (levelIt->second.head == kNoOrder)
         {
             levels.erase(levelIt);
         }
@@ -120,18 +161,17 @@ namespace lob
         {
             return false;
         }
-
-        const OrderQueue::iterator orderIt = found->second;
-        if (orderIt->side == Side::Buy)
+        const OrderIndex index = found->second;
+        if (pool_[index].order.side == Side::Buy)
         {
-            removeFromLevel(bids_, orderIt);
+            removeFromLevel(bids_, index);
         }
         else
         {
-            removeFromLevel(asks_, orderIt);
+            removeFromLevel(asks_, index);
         }
-
         orders_.erase(found);
+        pool_.release(index);
         return true;
     }
     std::optional<Price> OrderBook::bestBid() const noexcept

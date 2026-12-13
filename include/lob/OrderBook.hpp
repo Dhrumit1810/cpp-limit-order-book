@@ -11,6 +11,7 @@
 #include "lob/Order.hpp"
 #include "lob/Trade.hpp"
 #include "lob/Types.hpp"
+#include "lob/OrderPool.hpp"
 
 namespace lob
 {
@@ -23,7 +24,7 @@ namespace lob
         OrderBook(const OrderBook &) = delete;
         OrderBook &operator=(const OrderBook &) = delete;
 
-        void addOrder(Order order,std::vector<Trade> &trades);
+        void addOrder(Order order, std::vector<Trade> &trades);
 
         std::vector<Trade> addOrder(Order order);
 
@@ -34,10 +35,13 @@ namespace lob
         [[nodiscard]] std::size_t orderCount() const noexcept;
 
     private:
-        using OrderQueue = std::list<Order>;
-
-        using BidLevels = std::map<Price, OrderQueue, std::greater<Price>>;
-        using AskLevels = std::map<Price, OrderQueue>;
+        struct Level
+        {
+            OrderIndex head{kNoOrder};
+            OrderIndex tail{kNoOrder};
+        };
+        using BidLevels = std::map<Price, Level, std::greater<Price>>;
+        using AskLevels = std::map<Price, Level>;
 
         template <typename Levels>
         void matchAgainst(Levels &levels, Order &incoming, std::vector<Trade> &trades);
@@ -45,14 +49,16 @@ namespace lob
         void rest(const Order &order);
 
         template <typename Levels>
-        void removeFromLevel(Levels &levels, OrderQueue::iterator orderIt);
+        void removeFromLevel(Levels &levels, OrderIndex index);
 
-
+        void pushBack(Level &level, OrderIndex index);
+        void unlink(Level &level, OrderIndex index);
 
         BidLevels bids_;
         AskLevels asks_;
+        OrderPool pool_;
 
-        std::unordered_map<OrderId, OrderQueue::iterator> orders_;
+        std::unordered_map<OrderId, OrderIndex> orders_;
     };
 
 }

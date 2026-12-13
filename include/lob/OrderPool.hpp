@@ -2,7 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <climits>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
