@@ -103,7 +103,7 @@ namespace lob
 
         Level &level = (order.side == Side::Buy) ? bids_[order.price] : asks_[order.price];
         pushBack(level, index);
-        orders_.emplace(order.id, index);
+        orders_.insert(order.id, index);
     }
 
     void OrderBook::pushBack(Level &level, OrderIndex index)
@@ -156,21 +156,20 @@ namespace lob
 
     bool OrderBook::cancelOrder(OrderId id)
     {
-        const auto found = orders_.find(id);
-        if (found == orders_.end())
+        const OrderIndex index = orders_.find(id);
+        if (index == kNoOrder)
         {
             return false;
         }
-        const OrderIndex index = found->second;
         if (pool_[index].order.side == Side::Buy)
         {
             removeFromLevel(bids_, index);
         }
-        else
+        if (pool_[index].order.side == Side::Sell)
         {
             removeFromLevel(asks_, index);
         }
-        orders_.erase(found);
+        orders_.erase(id);
         pool_.release(index);
         return true;
     }
