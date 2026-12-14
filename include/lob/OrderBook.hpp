@@ -5,13 +5,14 @@
 #include <list>
 #include <map>
 #include <optional>
-#include <unordered_map>
+
 #include <vector>
 
 #include "lob/Order.hpp"
 #include "lob/Trade.hpp"
 #include "lob/Types.hpp"
 #include "lob/OrderPool.hpp"
+#include "lob/OrderIdMap.hpp"
 
 namespace lob
 {
@@ -58,7 +59,7 @@ namespace lob
         AskLevels asks_;
         OrderPool pool_;
 
-        std::unordered_map<OrderId, OrderIndex> orders_;
+        OrderIdMap orders_;
     };
 
 }
