@@ -10,21 +10,40 @@ correctness, measurable performance, and clean engineering practice.
 
 ## Performance
 
-Single-threaded benchmark (`benchmarks/OrderBookBench.cpp`): 1,000,000 operations
-(~50% new orders, ~50% cancels, ~10% aggressive) after a 100,000-operation warm-up,
-with the book held at about 7,000 resting orders.
+On a MacBook Air (Apple Silicon), the single-threaded matching engine handles
+**29.7 million operations per second, about 34 ns per operation**
+(Release build, Apple clang 21).
 
-| Machine | Throughput | Avg / op | p50 | p99 | p99.9 |
+### What is measured
+- 1,000,000 operations after a 100,000-operation warm-up, generated from a fixed
+  seed so every run is identical: about half new orders and half cancels, with about
+  10% of all operations being aggressive orders that cross the spread and trade.
+- The book holds about 7,000 resting orders, and the run produces 146,937 trades.
+- Every optimisation must produce exactly the same trades. The benchmark prints a
+  checksum of all of them (`d33be6d4fedc0ffc`), and CI fails if it changes.
+- Throughput is the median of 5 runs. Latency is timed per operation with
+  `std::chrono::steady_clock`, which ticks about every 42 ns on Apple Silicon,
+  so percentiles move in steps of about 42 ns.
+
+### Optimisation steps
+Each step was measured against the version before it, with both builds run
+alternately in the same session (medians of 3–4 runs).
+
+| Change | Throughput (M ops/s) | Average (ns/op) | p99 (ns) | p99.9 (ns) | Heap allocations per 1M ops* |
 |---|---|---|---|---|---|
-| MacBook Air (Apple M4), Apple Clang 17, `-O3` | 15.4 M ops/s | 65 ns | ~42 ns | ~208 ns | ~292 ns |
+| First version: a `std::list` per price level, `std::unordered_map` index | 15.40 | 64.9 | 208 | 292 | 1,049,499 |
+| Reuse one trades vector instead of returning a new one per order | 16.05 → 16.81 (+5%) | 62.3 → 59.5 | 208 → 125 | 292 → 209 | 907,366 |
+| Order pool: one vector with a free list instead of a `std::list` node per order | 17.40 → 21.26 (+22%) | 57.5 → 47.0 | 125 → 125 | 208 → 167 | 478,257 |
+| Flat hash map (open addressing) instead of `std::unordered_map` | 20.92 → 29.68 (+42%) | 47.8 → 33.7 | 125 → 84 | 167 → 125 | 49,147 |
 
-Latency percentiles are limited by the ~42 ns clock resolution on Apple Silicon.
+\* Counted on Linux by replacing `operator new`. The first two rows were measured
+with Apple Clang 17 and the rest with Apple clang 21; the compiler change alone
+moved throughput by about 1%.
 
-To run it yourself:
-
+### Run it yourself
 ```bash
-cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
-cmake --build build-release --parallel
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DLOB_BUILD_TESTS=OFF
+cmake --build build-release --target lob_bench
 ./build-release/benchmarks/lob_bench
 ```
 
