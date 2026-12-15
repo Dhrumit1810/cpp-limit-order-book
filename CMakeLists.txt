@@ -28,13 +28,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   endif()
 endif()
 
-
+find_package(Threads REQUIRED)
 add_library(lob src/OrderBook.cpp)
 target_include_directories(lob PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_features(lob PUBLIC cxx_std_20)
 set_target_properties(lob PROPERTIES CXX_EXTENSIONS OFF)
 target_link_libraries(lob PRIVATE lob_warnings)
-
+target_link_libraries(lob PUBLIC Threads::Threads)
 
 add_executable(lob_app apps/main.cpp)
 target_link_libraries(lob_app PRIVATE lob lob_warnings)
