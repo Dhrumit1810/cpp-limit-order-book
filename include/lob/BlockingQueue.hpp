@@ -4,6 +4,7 @@
 #include <mutex>
 #include <optional>
 #include <utility>
+#include <deque>
 
 namespace lob
 {
@@ -28,7 +29,8 @@ namespace lob
         [[nodiscard]] std::optional<T> pop()
         {
             std::unique_lock lock(mutex_);
-            notEmpty_.wait(lock, [this]{return !items_.empty() || closed_;});
+            notEmpty_.wait(lock, [this]
+                           { return !items_.empty() || closed_; });
             if (items_.empty())
             {
                 return std::nullopt;
