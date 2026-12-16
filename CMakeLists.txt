@@ -29,7 +29,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 find_package(Threads REQUIRED)
-add_library(lob src/OrderBook.cpp)
+add_library(lob src/OrderBook.cpp src/MatchingEngine.cpp)
 target_include_directories(lob PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_features(lob PUBLIC cxx_std_20)
 set_target_properties(lob PROPERTIES CXX_EXTENSIONS OFF)
