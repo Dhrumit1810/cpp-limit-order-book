@@ -63,7 +63,7 @@ jobs:
           ./build/benchmarks/lob_bench > bench.txt
           cat bench.txt
           grep -q "Checksum: d33be6d4fedc0ffc" bench.txt
-    thread-sanitizer:
+  thread-sanitizer:
     name: Linux / ThreadSanitizer
     runs-on: ubuntu-latest
 
