@@ -63,3 +63,23 @@ jobs:
           ./build/benchmarks/lob_bench > bench.txt
           cat bench.txt
           grep -q "Checksum: d33be6d4fedc0ffc" bench.txt
+    thread-sanitizer:
+    name: Linux / ThreadSanitizer
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+     
+      - name: Let ThreadSanitizer start on newer kernels
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++ -DLOB_SANITIZE_THREAD=ON -DLOB_WARNINGS_AS_ERRORS=ON -DLOB_BUILD_BENCHMARKS=OFF
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
