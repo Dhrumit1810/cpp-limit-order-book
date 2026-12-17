@@ -11,6 +11,13 @@ option(LOB_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 option(LOB_SANITIZE "Build with AddressSanitizer and UndefinedBehaviourSanitizer" OFF)
 
+option(LOB_SANITIZE "Build with ThreadSanitizer" OFF)
+
+
+if(LOB_SANITIZE AND LOB_SANITIZE_THREAD)
+  message(FATAL_ERROR "LOB_SANITIZE AND LOB_SANITIZE_THREAD can't be combined : use a separate build folder for each")
+endif()
+
 if(LOB_SANITIZE)
   add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
   add_link_options(-fsanitize=address,undefined)
