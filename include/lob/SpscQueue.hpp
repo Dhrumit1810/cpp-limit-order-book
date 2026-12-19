@@ -26,12 +26,15 @@ namespace lob
         [[nodiscard]] bool tryPush(T item)
         {
             const std::size_t tail = tail_.load(std::memory_order_relaxed);
-            const std::size_t head = head_.load(std::memory_order_acquire);
-
-            if ((tail - head) == slots_.size())
+            if (tail - cachedHead_ == slots_.size())
             {
-                return false;
+                cachedHead_ = head_.load(std::memory_order_acquire);
+                if (tail - cachedHead_ == slots_.size())
+                {
+                    return false;
+                }
             }
+
             slots_[tail & mask_] = std::move(item);
             tail_.store(tail + 1, std::memory_order_release);
             return true;
@@ -40,10 +43,13 @@ namespace lob
         [[nodiscard]] std::optional<T> tryPop()
         {
             const std::size_t head = head_.load(std::memory_order_relaxed);
-            const std::size_t tail = tail_.load(std::memory_order_acquire);
-            if (head == tail)
+            if (head == cachedTail_)
             {
-                return std::nullopt;
+                cachedTail_ = tail_.load(std::memory_order_acquire);
+                if (head == cachedTail_)
+                {
+                    return std::nullopt;
+                }
             }
             T item = std::move(slots_[head & mask_]);
             head_.store(head + 1, std::memory_order_release);
@@ -54,6 +60,8 @@ namespace lob
         std::vector<T> slots_;
         std::size_t mask_;
         alignas(kCacheLineSize) std::atomic<std::size_t> head_{0};
+        std::size_t cachedTail_{0};
         alignas(kCacheLineSize) std::atomic<std::size_t> tail_{0};
+        std::size_t cachedHead_{0};
     };
 }
