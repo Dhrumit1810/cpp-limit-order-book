@@ -9,6 +9,7 @@
 
 namespace lob
 {
+    inline constexpr std::size_t kCacheLineSize = 128;
     template <typename T>
     class SpscQueue
     {
@@ -22,7 +23,7 @@ namespace lob
             }
         }
 
-        [[nodiscard]] bool tryPush( T item )
+        [[nodiscard]] bool tryPush(T item)
         {
             const std::size_t tail = tail_.load(std::memory_order_relaxed);
             const std::size_t head = head_.load(std::memory_order_acquire);
@@ -52,7 +53,7 @@ namespace lob
     private:
         std::vector<T> slots_;
         std::size_t mask_;
-        std::atomic<std::size_t> head_{0};
-        std::atomic<std::size_t> tail_{0};
+        alignas(kCacheLineSize) std::atomic<std::size_t> head_{0};
+        alignas(kCacheLineSize) std::atomic<std::size_t> tail_{0};
     };
 }
